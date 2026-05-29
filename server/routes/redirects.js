@@ -1,12 +1,12 @@
 import { Router } from 'express';
 import { all, insert, update, remove, id } from '../db.js';
-import { requireAuth } from './auth.js';
+import { requireAdmin } from './auth.js';
 
 const router = Router();
 
-router.get('/', requireAuth, (_req, res) => res.json(all('redirects')));
+router.get('/', requireAdmin, (_req, res) => res.json(all('redirects')));
 
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAdmin, (req, res) => {
   const b = req.body || {};
   if (!b.from || !b.to) return res.status(400).json({ error: 'Попълнете „от" и „към".' });
   res.status(201).json(insert('redirects', {
@@ -14,7 +14,7 @@ router.post('/', requireAuth, (req, res) => {
   }));
 });
 
-router.put('/:id', requireAuth, (req, res) => {
+router.put('/:id', requireAdmin, (req, res) => {
   const b = { ...req.body };
   if (b.from) b.from = norm(b.from);
   const r = update('redirects', req.params.id, b);
@@ -22,7 +22,7 @@ router.put('/:id', requireAuth, (req, res) => {
   res.json(r);
 });
 
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAdmin, (req, res) => {
   if (!remove('redirects', req.params.id)) return res.status(404).json({ error: 'Няма такова пренасочване.' });
   res.json({ ok: true });
 });

@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import Layout from './components/Layout.jsx';
 import Loader from './components/Loader.jsx';
 import Seo from './components/Seo.jsx';
+import SnippetInjector from './components/SnippetInjector.jsx';
 
 import Home from './pages/Home.jsx';
 import Shop from './pages/Shop.jsx';
@@ -13,6 +14,9 @@ import OrderSuccess from './pages/OrderSuccess.jsx';
 import Blog from './pages/Blog.jsx';
 import CmsPage from './pages/CmsPage.jsx';
 import NotFound from './pages/NotFound.jsx';
+import Login from './pages/account/Login.jsx';
+import Register from './pages/account/Register.jsx';
+import Account from './pages/account/Account.jsx';
 
 // Admin is loaded only when needed → storefront stays lean.
 const AdminApp = lazy(() => import('./pages/admin/AdminApp.jsx'));
@@ -28,6 +32,7 @@ export default function App() {
     <>
       <ScrollTop />
       <Seo />
+      <SnippetInjector />
       <Suspense fallback={<Loader />}>
         <Routes>
           {/* Admin (no storefront chrome) */}
@@ -44,6 +49,9 @@ export default function App() {
             <Route path="/porachka" element={<Checkout />} />
             <Route path="/uspeshna-porachka/:number" element={<OrderSuccess />} />
             <Route path="/stranica/:slug" element={<CmsPage />} />
+            <Route path="/vhod" element={<Login />} />
+            <Route path="/registraciya" element={<Register />} />
+            <Route path="/akaunt" element={<Account />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

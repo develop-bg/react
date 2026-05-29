@@ -17,11 +17,11 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <div className="brand">
-              <span className="brand-name">AQVA Bagno</span>
-              <span className="brand-sub">Баня &amp; Кухня</span>
+              <span className="brand-name">Home Studio</span>
+              <span className="brand-sub">Обзавеждане за дома</span>
             </div>
             <p style={{ marginTop: 18, maxWidth: 320 }}>
-              {settings.tagline || 'Премиум обзавеждане за баня и кухня.'} Подбрани материали,
+              {settings.tagline || 'Обзавеждане за баня и кухня.'} Подбрани материали,
               италиански дизайн и грижа към детайла.
             </p>
           </div>
@@ -58,7 +58,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} AQVA Bagno. Всички права запазени.</span>
+          <span>© {new Date().getFullYear()} Home Studio. Всички права запазени.</span>
           <span>Изработено с React · <Link to="/admin">Администрация</Link></span>
         </div>
       </div>

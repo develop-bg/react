@@ -31,7 +31,7 @@ export default function SeoSettings() {
 
       <div className="admin-card" style={{ maxWidth: 760 }}>
         <h3 style={{ fontSize: 18, marginBottom: 14 }}>Основни</h3>
-        <div className="field"><label>Адрес на сайта (за canonical и sitemap)</label><input value={s.siteUrl || ''} onChange={set('siteUrl')} placeholder="https://aqvabagno.bg" /></div>
+        <div className="field"><label>Адрес на сайта (за canonical и sitemap)</label><input value={s.siteUrl || ''} onChange={set('siteUrl')} placeholder="https://example.com" /></div>
         <div className="field-row">
           <div className="field"><label>Разделител в заглавието</label><input value={s.titleSeparator || ''} onChange={set('titleSeparator')} /></div>
           <div className="field"><label>Шаблон на заглавието</label><input value={s.titleTemplate || ''} onChange={set('titleTemplate')} placeholder="%title% %sep% %sitename%" /></div>
@@ -48,7 +48,7 @@ export default function SeoSettings() {
               <option value="summary">summary</option>
             </select>
           </div>
-          <div className="field"><label>Twitter профил</label><input value={s.twitterSite || ''} onChange={set('twitterSite')} placeholder="@aqvabagno" /></div>
+          <div className="field"><label>Twitter профил</label><input value={s.twitterSite || ''} onChange={set('twitterSite')} placeholder="@homestudio" /></div>
         </div>
 
         <h3 style={{ fontSize: 18, margin: '22px 0 14px' }}>Knowledge Graph (организация)</h3>

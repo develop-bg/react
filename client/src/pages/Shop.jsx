@@ -3,9 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api.js';
 import ProductCard from '../components/ProductCard.jsx';
 import Loader from '../components/Loader.jsx';
+import { useSite } from '../context/SiteContext.jsx';
 
 export default function Shop() {
-  const { slug } = useParams(); // present on /kategoriya/:slug
+  const { slug } = useParams();
+  const { renderSnippets } = useSite(); // present on /kategoriya/:slug
   const [products, setProducts] = useState(null);
   const [cats, setCats] = useState([]);
   const [category, setCategory] = useState(null);
@@ -23,7 +25,7 @@ export default function Shop() {
   }, [slug]);
 
   const title = category ? category.name : 'Всички продукти';
-  const desc = category ? category.description : 'Целият каталог на AQVA Bagno — мебели, мивки, смесители, вани и аксесоари.';
+  const desc = category ? category.description : 'Целият каталог на Home Studio — мебели, мивки, смесители, вани и аксесоари.';
 
   return (
     <div className="container">
@@ -36,6 +38,10 @@ export default function Shop() {
         <h1>{title}</h1>
         <p>{desc}</p>
       </div>
+
+      {category && category.customHtml && (
+        <div className="prose cat-html" dangerouslySetInnerHTML={{ __html: renderSnippets(category.customHtml) }} />
+      )}
 
       <div className="shop-layout section-tight" style={{ paddingTop: 10 }}>
         <aside className="filters">

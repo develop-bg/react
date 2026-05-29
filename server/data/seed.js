@@ -3,12 +3,13 @@
 
 export const seed = {
   settings: {
-    siteName: 'AQVA Bagno',
-    tagline: 'Премиум обзавеждане за баня и кухня',
-    phone: '+359 2 491 4000',
-    email: 'info@aqvabagno.bg',
-    address: 'бул. „България" 102, София',
-    adminPassword: 'admin' // change me — used by /api/auth/login
+    siteName: 'Home Studio',
+    tagline: 'Обзавеждане за баня и кухня',
+    phone: '+359 2 000 0000',
+    email: 'info@example.com',
+    address: 'ул. „Примерна" 1, София',
+    adminPassword: 'admin', // change me — used to create the admin account on first run
+    adminEmail: 'admin@example.com' // the admin account's login email
   },
 
   // ---------- Global SEO settings (RankMath-style Titles & Meta + Knowledge Graph) ----------
@@ -16,18 +17,18 @@ export const seed = {
     siteUrl: 'http://localhost:4000',         // base used for canonicals + sitemap (set to your real domain)
     titleSeparator: '–',
     titleTemplate: '%title% %sep% %sitename%', // %title% %sep% %sitename%
-    homeTitle: 'AQVA Bagno — Премиум обзавеждане за баня и кухня',
-    homeDescription: 'Премиум мебели за баня, мивки, смесители, вани и аксесоари. Италиански дизайн, дълготрайни материали и доставка в цяла България.',
+    homeTitle: 'Home Studio — Обзавеждане за баня и кухня',
+    homeDescription: 'Мебели за баня, мивки, смесители, вани и аксесоари за вашия дом. Качество и доставка в цяла България.',
     defaultSocialImage: '/images/social-default.jpg',
     twitterCard: 'summary_large_image',
-    twitterSite: '@aqvabagno',
+    twitterSite: '@homestudio',
     // Knowledge Graph
     kgType: 'Organization',                    // 'Organization' | 'Person'
-    orgName: 'AQVA Bagno',
+    orgName: 'Home Studio',
     orgLogo: '/images/logo.png',
     socialProfiles: [
-      'https://www.facebook.com/aqvabagno',
-      'https://www.instagram.com/aqvabagno'
+      'https://www.facebook.com/homestudio',
+      'https://www.instagram.com/homestudio'
     ],
     // robots.txt ( {SITEURL} is replaced at runtime )
     robotsTxt: 'User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: {SITEURL}/sitemap.xml',
@@ -46,16 +47,54 @@ export const seed = {
     flatRate: 15,
     localPickup: true,
     localPickupLabel: 'Вземане от магазина (безплатно)',
+    // Delivery zones (WooCommerce-style). Customer picks one at checkout; rate 0 above freeOver.
+    shippingZones: [
+      { id: 'z1', name: 'София град', rate: 6, freeOver: 300 },
+      { id: 'z2', name: 'Страната (до офис на куриер)', rate: 8, freeOver: 400 },
+      { id: 'z3', name: 'Страната (до адрес)', rate: 12, freeOver: 500 }
+    ],
     taxEnabled: false,
     taxRate: 20,
     pricesIncludeTax: true,
     payments: [
       { id: 'cod',  enabled: true,  title: 'Наложен платеж', description: 'Плащате в брой на куриера при доставка.', extra: '' },
-      { id: 'bank', enabled: true,  title: 'Банков превод',   description: 'Ще получите данни за превод по имейл.',   extra: 'IBAN: BG00 EXMP 0000 0000 0000 00\nПолучател: AQVA Bagno EOOD' },
+      { id: 'bank', enabled: true,  title: 'Банков превод',   description: 'Ще получите данни за превод по имейл.',   extra: 'IBAN: BG00 EXMP 0000 0000 0000 00\nПолучател: Home Studio EOOD' },
       { id: 'card', enabled: false, title: 'Кредитна / дебитна карта', description: 'Сигурно плащане с карта (Stripe).', stripePublishableKey: '', stripeSecretKey: '' },
       { id: 'paypal', enabled: false, title: 'PayPal', description: 'Плащане чрез PayPal.', paypalEmail: '' }
     ]
   },
+
+  // ---------- Security / captcha ----------
+  // Leave captcha keys empty = OFF. Paste keys in Admin → Сигурност to turn it ON.
+  security: {
+    captchaProvider: 'turnstile',   // 'turnstile' (Cloudflare, recommended) | 'recaptcha' (Google v3)
+    captchaSiteKey: '',
+    captchaSecretKey: '',
+    captchaThreshold: 0.5,          // only used by reCAPTCHA v3 (0–1; higher = stricter)
+    captchaActions: ['login', 'register', 'order'],
+    maxLoginAttempts: 5,            // lock an email after this many failed logins
+    lockoutMinutes: 15
+  },
+
+  // ---------- Email (Brevo) ----------
+  // Leave apiKey empty = OFF. Add it in Admin → Имейли (or set env BREVO_API_KEY) to turn on.
+  email: {
+    provider: 'brevo',
+    apiKey: '',
+    fromName: 'Home Studio',
+    fromEmail: 'no-reply@example.com',
+    ownerEmail: 'orders@example.com',
+    templates: {
+      confirmSubject: 'Поръчка {number} е приета',
+      confirmBody: '<h2>Благодарим за поръчката, {name}!</h2><p>Получихме поръчка <strong>{number}</strong>.</p>{items}<p>Плащане: {payment}</p><p>Доставка до: {address}</p>',
+      ownerSubject: 'Нова поръчка {number}',
+      ownerBody: '<h2>Нова поръчка {number}</h2><p>Клиент: {name} ({email}, {phone})</p><p>Адрес: {address}</p>{items}<p>Плащане: {payment}</p>',
+      statusSubject: 'Поръчка {number}: {status}',
+      statusBody: '<h2>Поръчка {number}</h2><p>Здравейте, {name}. Новият статус е: <strong>{status}</strong>.</p>{items}'
+    }
+  },
+
+  users: [],
 
   categories: [
     { id: 'c1', slug: 'mebeli-za-banya', name: 'Мебели за баня', type: 'product', description: 'Шкафове, огледала и системи за съхранение с премиум завършек.' },
@@ -229,9 +268,9 @@ export const seed = {
   pages: [
     {
       id: 'pg1', slug: 'za-nas', title: 'За нас', template: 'standard', published: true,
-      excerpt: 'Историята зад AQVA Bagno.',
+      excerpt: 'Историята зад Home Studio.',
       heroImage: '/images/page-about.svg',
-      content: '<p>AQVA Bagno създава бани, в които искате да се завръщате. От 2009 г. подбираме обзавеждане, което съчетава италиански дизайн, дълготрайни материали и грижа към детайла.</p>\n<h2>Какво ни отличава</h2>\n<p>Работим директно с производители от Италия, Германия и Испания, за да предложим премиум продукти на честна цена. Всеки артикул минава през контрол на качеството в нашия склад в София.</p>\n<h2>Шоурум и онлайн</h2>\n<p>Заповядайте в шоурума ни, за да видите и докоснете материалите, или поръчайте онлайн с доставка до дома.</p>',
+      content: '<p>Home Studio е примерен магазин за обзавеждане на баня и кухня. Този текст е шаблонен — заменете го с историята на вашата фирма от админ панела.</p>\n<h2>Какво ни отличава</h2>\n<p>Опишете тук какво отличава вашата компания — асортимент, качество, обслужване. Това е примерно съдържание, което можете да редактирате.</p>\n<h2>Шоурум и онлайн</h2>\n<p>Добавете информация за вашия шоурум или онлайн поръчки тук.</p>',
       seo: { focusKeyword: 'за нас', schemaType: 'AboutPage' }
     },
     {
@@ -245,7 +284,7 @@ export const seed = {
       id: 'pg3', slug: 'kontakti', title: 'Контакти', template: 'contact', published: true,
       excerpt: 'Свържете се с нас.',
       heroImage: '/images/page-contact.svg',
-      content: '<p>Имате въпрос или искате консултация за проект? Ще се радваме да помогнем.</p>\n<ul>\n<li><strong>Телефон:</strong> +359 2 491 4000</li>\n<li><strong>Имейл:</strong> info@aqvabagno.bg</li>\n<li><strong>Адрес:</strong> бул. „България" 102, София</li>\n<li><strong>Работно време:</strong> Пон–Съб, 9:00–19:00</li>\n</ul>',
+      content: '<p>Имате въпрос или искате консултация за проект? Ще се радваме да помогнем.</p>\n<ul>\n<li><strong>Телефон:</strong> +359 2 000 0000</li>\n<li><strong>Имейл:</strong> info@example.com</li>\n<li><strong>Адрес:</strong> ул. „Примерна" 1, София</li>\n<li><strong>Работно време:</strong> Пон–Съб, 9:00–19:00</li>\n</ul>',
       seo: { schemaType: 'ContactPage' }
     },
     {
@@ -260,11 +299,18 @@ export const seed = {
       id: 'pg5', slug: 'obshti-uslovia', title: 'Общи условия', template: 'standard', published: true,
       excerpt: 'Общи условия за ползване на онлайн магазина.',
       heroImage: null,
-      content: '<p>Настоящите общи условия уреждат отношенията между AQVA Bagno и потребителите на онлайн магазина. С извършването на поръчка приемате тези условия.</p>\n<h2>Поръчки</h2>\n<p>Поръчка се счита за приета след потвърждение по имейл или телефон.</p>\n<h2>Цени</h2>\n<p>Всички цени са в лева с включен ДДС.</p>',
+      content: '<p>Настоящите общи условия уреждат отношенията между Home Studio и потребителите на онлайн магазина. С извършването на поръчка приемате тези условия.</p>\n<h2>Поръчки</h2>\n<p>Поръчка се счита за приета след потвърждение по имейл или телефон.</p>\n<h2>Цени</h2>\n<p>Всички цени са в лева с включен ДДС.</p>',
       seo: { robotsNoindex: true }
     }
   ],
 
+  snippets: [
+    {
+      id: 'sn1', slug: 'promo-banner', name: 'Промо банер', kind: 'html', enabled: true,
+      scope: 'all', targets: [], autoLoad: false,
+      code: '<div style=\"background:#1c2522;color:#f5f1ea;padding:18px 22px;border-radius:12px;text-align:center;\">🚚 Безплатна доставка над 500 лв. · Обади се: +359 2 000 0000</div>'
+    }
+  ],
   redirects: [],
   orders: []
 };

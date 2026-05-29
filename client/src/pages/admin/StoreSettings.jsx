@@ -11,12 +11,17 @@ export default function StoreSettings() {
 
   const set = (k) => (e) => { const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value; setS({ ...s, [k]: v }); };
   const setPay = (i, k, val) => { const payments = [...s.payments]; payments[i] = { ...payments[i], [k]: val }; setS({ ...s, payments }); };
+  const zones = s.shippingZones || [];
+  const setZone = (i, k, val) => { const z = [...zones]; z[i] = { ...z[i], [k]: k === 'name' ? val : (val === '' ? null : Number(val)) }; setS({ ...s, shippingZones: z }); };
+  const addZone = () => setS({ ...s, shippingZones: [...zones, { id: 'z' + Math.random().toString(36).slice(2, 7), name: 'Нова зона', rate: 0, freeOver: null }] });
+  const rmZone = (i) => setS({ ...s, shippingZones: zones.filter((_, x) => x !== i) });
 
   const save = async () => {
     setBusy(true); setMsg('');
     try {
       await api.saveStore({
         ...s,
+        shippingZones: zones,
         freeShippingOver: s.freeShippingOver === '' ? null : Number(s.freeShippingOver),
         flatRate: Number(s.flatRate) || 0,
         taxRate: Number(s.taxRate) || 0
@@ -53,6 +58,18 @@ export default function StoreSettings() {
         </div>
         <label className="chk"><input type="checkbox" checked={!!s.localPickup} onChange={set('localPickup')} /> Позволи вземане от магазина</label>
         {s.localPickup && <div className="field" style={{ marginTop: 10 }}><label>Етикет за вземане</label><input value={s.localPickupLabel || ''} onChange={set('localPickupLabel')} /></div>}
+
+        <h3 style={{ fontSize: 18, margin: '22px 0 14px' }}>Зони на доставка</h3>
+        <p className="form-note" style={{ marginTop: 0 }}>Клиентът избира зона при поръчка. „Безпл. над" = безплатна доставка над тази сума (празно = без праг). Ако няма зони, важи стандартната цена горе.</p>
+        {zones.map((z, i) => (
+          <div className="field-row" key={z.id} style={{ alignItems: 'flex-end' }}>
+            <div className="field" style={{ flex: 2 }}><label>Име на зона</label><input value={z.name} onChange={(e) => setZone(i, 'name', e.target.value)} /></div>
+            <div className="field"><label>Цена</label><input type="number" value={z.rate ?? ''} onChange={(e) => setZone(i, 'rate', e.target.value)} /></div>
+            <div className="field"><label>Безпл. над</label><input type="number" value={z.freeOver ?? ''} onChange={(e) => setZone(i, 'freeOver', e.target.value)} /></div>
+            <button className="btn btn-ghost btn-sm" style={{ marginBottom: 14 }} onClick={() => rmZone(i)}>×</button>
+          </div>
+        ))}
+        <button className="btn btn-ghost btn-sm" onClick={addZone} style={{ marginBottom: 8 }}>+ Зона</button>
 
         <h3 style={{ fontSize: 18, margin: '22px 0 14px' }}>Данък (ДДС)</h3>
         <label className="chk"><input type="checkbox" checked={!!s.taxEnabled} onChange={set('taxEnabled')} /> Включи данък</label>

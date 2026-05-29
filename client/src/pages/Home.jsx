@@ -21,7 +21,7 @@ export default function Home() {
         <div className="container">
           <div className="hero-grid">
             <div className="hero-copy">
-              <p className="eyebrow fade-up d1">Премиум баня &amp; кухня</p>
+              <p className="eyebrow fade-up d1">Баня &amp; кухня</p>
               <h1 className="fade-up d2">
                 Банята като <em>убежище</em>, не просто стая.
               </h1>
@@ -35,7 +35,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-visual fade-up d3">
-              <Img src="/images/hero.svg" alt="Премиум баня AQVA Bagno" />
+              <Img src="/images/hero.svg" alt="Интериор за баня" />
             </div>
           </div>
         </div>

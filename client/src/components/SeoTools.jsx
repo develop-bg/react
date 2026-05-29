@@ -31,7 +31,7 @@ export function scoreColor(s) { return s >= 80 ? 'var(--ok)' : s >= 50 ? '#b8860
 export function SerpPreview({ title, description, slug, pathPrefix = '' }) {
   const { seo, settings } = useSite();
   const sep = (seo && seo.titleSeparator) || '–';
-  const site = (settings && settings.siteName) || 'AQVA Bagno';
+  const site = (settings && settings.siteName) || 'Home Studio';
   const base = ((seo && seo.siteUrl) || 'https://example.com').replace(/^https?:\/\//, '').replace(/\/$/, '');
   const fullTitle = title ? `${title} ${sep} ${site}` : site;
   return (

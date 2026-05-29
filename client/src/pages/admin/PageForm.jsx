@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { api } from '../../api.js';
 import { SeoPanel } from '../../components/SeoTools.jsx';
+import BlocksEditor from '../../components/BlocksEditor.jsx';
 
-const blank = { title: '', slug: '', template: 'standard', published: true, isBlog: false, excerpt: '', heroImage: '', content: '', seo: {} };
+const blank = { title: '', slug: '', template: 'standard', published: true, isBlog: false, excerpt: '', heroImage: '', content: '', blocks: [], seo: {} };
 
 export default function PageForm() {
   const { id } = useParams();
@@ -13,7 +14,7 @@ export default function PageForm() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (id) api.page(id).then((p) => setForm({ ...blank, ...p, heroImage: p.heroImage || '', isBlog: p.categorySlug === 'blog', seo: p.seo || {} }))
+    if (id) api.page(id).then((p) => setForm({ ...blank, ...p, heroImage: p.heroImage || '', isBlog: p.categorySlug === 'blog', blocks: p.blocks || [], seo: p.seo || {} }))
       .catch(() => setError('Страницата не е намерена.'));
   }, [id]);
 
@@ -27,7 +28,7 @@ export default function PageForm() {
       await api.savePage({
         id: form.id, title: form.title, slug: form.slug, template: form.template,
         published: form.published, excerpt: form.excerpt, heroImage: form.heroImage || null,
-        categorySlug: form.isBlog ? 'blog' : null, content: form.content, seo: form.seo
+        categorySlug: form.isBlog ? 'blog' : null, content: form.content, blocks: form.blocks, seo: form.seo
       });
       navigate('/admin/stranici');
     } catch (e) { setError(e.message); setBusy(false); }
@@ -56,7 +57,13 @@ export default function PageForm() {
           </div>
           <div className="field"><label>Кратко описание (excerpt)</label><input value={form.excerpt} onChange={set('excerpt')} /></div>
           <div className="field"><label>Път до заглавно изображение</label><input value={form.heroImage} onChange={set('heroImage')} placeholder="/images/...jpg" /></div>
-          <div className="field"><label>Съдържание (HTML)</label>
+          <div className="block-card">
+            <h3>Блоков builder (по избор)</h3>
+            <p className="form-note" style={{ marginTop: -4 }}>Подредете страницата от блокове. Ако добавите блокове, те се показват вместо класическото съдържание отдолу.</p>
+            <BlocksEditor blocks={form.blocks} onChange={(blocks) => setForm((f) => ({ ...f, blocks }))} />
+          </div>
+
+          <div className="field"><label>Класическо съдържание (HTML)</label>
             <textarea value={form.content} onChange={set('content')} style={{ minHeight: 260, fontFamily: 'monospace', fontSize: 14 }} />
             <p className="form-note">Поддържа &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;&lt;li&gt;, &lt;strong&gt; и др.</p>
           </div>

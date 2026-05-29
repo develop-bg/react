@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { all, find, insert, update, remove, id } from '../db.js';
-import { requireAuth } from './auth.js';
+import { requireAdmin } from './auth.js';
 
 const router = Router();
 
@@ -16,7 +16,8 @@ function normalize(p) {
       ogTitle: '', ogDescription: '', ogImage: '',
       schemaType: p.categorySlug === 'blog' ? 'Article' : 'WebPage',
       ...(p.seo || {})
-    }
+    },
+    blocks: Array.isArray(p.blocks) ? p.blocks : []
   };
 }
 
@@ -42,18 +43,19 @@ function payload(b) {
     heroImage: b.heroImage || null,
     categorySlug: b.categorySlug || null,
     content: b.content || '',
+    blocks: Array.isArray(b.blocks) ? b.blocks : [],
     seo: b.seo || {}
   };
 }
 
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAdmin, (req, res) => {
   const b = req.body || {};
   if (!b.title) return res.status(400).json({ error: 'Заглавието е задължително.' });
   const page = { id: id(), slug: b.slug ? slugify(b.slug) : slugify(b.title), ...payload(b) };
   res.status(201).json(normalize(insert('pages', page)));
 });
 
-router.put('/:id', requireAuth, (req, res) => {
+router.put('/:id', requireAdmin, (req, res) => {
   const existing = find('pages', (p) => p.id === req.params.id);
   if (!existing) return res.status(404).json({ error: 'Страницата не е намерена.' });
   const b = req.body || {};
@@ -66,7 +68,7 @@ router.put('/:id', requireAuth, (req, res) => {
   res.json(normalize(update('pages', req.params.id, patch)));
 });
 
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAdmin, (req, res) => {
   if (!remove('pages', req.params.id)) return res.status(404).json({ error: 'Страницата не е намерена.' });
   res.json({ ok: true });
 });

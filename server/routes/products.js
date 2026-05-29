@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { all, find, insert, update, remove, id } from '../db.js';
-import { requireAuth } from './auth.js';
+import { requireAdmin } from './auth.js';
 
 const router = Router();
 
@@ -68,14 +68,14 @@ function payload(b) {
   };
 }
 
-router.post('/', requireAuth, (req, res) => {
+router.post('/', requireAdmin, (req, res) => {
   const b = req.body || {};
   if (!b.name) return res.status(400).json({ error: 'Името е задължително.' });
   const product = { id: id(), slug: b.slug ? slugify(b.slug) : slugify(b.name), ...payload(b) };
   res.status(201).json(normalize(insert('products', product)));
 });
 
-router.put('/:id', requireAuth, (req, res) => {
+router.put('/:id', requireAdmin, (req, res) => {
   const existing = find('products', (p) => p.id === req.params.id);
   if (!existing) return res.status(404).json({ error: 'Продуктът не е намерен.' });
   const b = req.body || {};
@@ -89,7 +89,7 @@ router.put('/:id', requireAuth, (req, res) => {
   res.json(normalize(update('products', req.params.id, patch)));
 });
 
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAdmin, (req, res) => {
   if (!remove('products', req.params.id)) return res.status(404).json({ error: 'Продуктът не е намерен.' });
   res.json({ ok: true });
 });
